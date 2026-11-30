@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { api, SmsRecipientResult, SmsSendResult } from "../api";
 import AudiencePicker from "../components/AudiencePicker";
+import MessageHistory from "../components/MessageHistory";
 import { useCompose } from "../components/useCompose";
 import { fmtPhone, plural, smsSegments } from "../util";
 
@@ -137,6 +138,11 @@ export default function Texts() {
           </table>
         </div>
       )}
+
+      <section className="history-section">
+        <h2>Sent text messages</h2>
+        <MessageHistory channel="sms" refreshKey={result} />
+      </section>
     </div>
   );
 }

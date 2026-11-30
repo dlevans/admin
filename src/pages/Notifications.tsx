@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { api, SendResult } from "../api";
 import AudiencePicker from "../components/AudiencePicker";
+import MessageHistory from "../components/MessageHistory";
 import { useCompose } from "../components/useCompose";
 import { plural } from "../util";
 
@@ -124,6 +125,11 @@ export default function Notifications() {
           </div>
         </aside>
       </div>
+
+      <section className="history-section">
+        <h2>Sent push notifications</h2>
+        <MessageHistory channel="push" refreshKey={result} />
+      </section>
     </div>
   );
 }

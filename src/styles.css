@@ -421,3 +421,8 @@ button.danger-outline:hover:not(:disabled) { border-color: var(--err); }
   .opp-image { width: 100%; max-width: 100%; }
   .detail-list > div { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* Sent-message history under each send page, and paging */
+.history-section { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.history-section h2 { margin: 0 0 .75rem; }
+.show-more { display: flex; justify-content: center; margin: 1rem 0; }

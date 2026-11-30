@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { api, EmailRecipientResult, EmailSendResult } from "../api";
 import AudiencePicker from "../components/AudiencePicker";
+import MessageHistory from "../components/MessageHistory";
 import { useCompose } from "../components/useCompose";
 import { plural } from "../util";
 
@@ -140,6 +141,11 @@ export default function Emails() {
           </table>
         </div>
       )}
+
+      <section className="history-section">
+        <h2>Sent emails</h2>
+        <MessageHistory channel="email" refreshKey={result} />
+      </section>
     </div>
   );
 }

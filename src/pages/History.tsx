@@ -1,7 +1,6 @@
 import { useSearchParams } from "react-router-dom";
-import { api, Channel } from "../api";
-import MessageList from "../components/MessageList";
-import { useLoad } from "../util";
+import { Channel } from "../api";
+import MessageHistory from "../components/MessageHistory";
 
 const FILTERS: { value: Channel | undefined; label: string }[] = [
   { value: undefined, label: "All" },
@@ -16,7 +15,6 @@ export default function History() {
   const fromUrl = params.get("channel");
   const channel = FILTERS.find((f) => f.value === fromUrl)?.value;
   const setChannel = (c: Channel | undefined) => setParams(c ? { channel: c } : {}, { replace: true });
-  const { data, setData, error, loading } = useLoad(() => api.messages(channel), [channel]);
 
   return (
     <div className="page">
@@ -28,12 +26,7 @@ export default function History() {
           </button>
         ))}
       </div>
-      {error && <div className="alert error">{error}</div>}
-      {loading && !data ? (
-        <p className="muted">Loading…</p>
-      ) : (
-        <MessageList messages={data ?? []} onDeleted={(id) => setData((d) => (d ?? []).filter((m) => m.id !== id))} />
-      )}
+      <MessageHistory channel={channel} />
     </div>
   );
 }

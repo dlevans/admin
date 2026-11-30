@@ -390,10 +390,12 @@ export const api = {
     volunteer_ids?: string[];
   }) => request<EmailSendResult>("POST", "/api/admin/email", body),
 
-  messages: (channel?: Channel, limit?: number) => {
+  /** Newest first. beforeId = the last message already shown, to get the next page (API 2026-11-29+). */
+  messages: (channel?: Channel, limit?: number, beforeId?: string) => {
     const qs = new URLSearchParams();
     if (channel) qs.set("channel", channel);
     if (limit) qs.set("limit", String(limit));
+    if (beforeId) qs.set("before_id", beforeId);
     return request<OutboundMessage[]>("GET", `/api/admin/messages${qs.size ? `?${qs}` : ""}`);
   },
   /** Remove a message from the history (it has already been delivered; this doesn't unsend it). */
