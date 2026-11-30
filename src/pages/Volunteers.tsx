@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AdminVolunteer, api, Channel } from "../api";
 import { useAuth } from "../auth";
 import ChannelToggles from "../components/ChannelToggles";
@@ -13,6 +13,9 @@ export default function Volunteers() {
   const { user } = useAuth();
   const { data, setData, error, loading } = useLoad(() => api.volunteers());
   const [q, setQ] = useState("");
+  // ?device=ios|android (from the dashboard tiles): only volunteers with the app on that kind of phone.
+  const [params, setParams] = useSearchParams();
+  const device = params.get("device") === "ios" ? "ios" : params.get("device") === "android" ? "android" : null;
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [channels, setChannels] = useState<Channel[]>([]);
   const [viewing, setViewing] = useState<AdminVolunteer | null>(null);
@@ -32,8 +35,12 @@ export default function Volunteers() {
   };
 
   const rows = useMemo(() => {
-    return (data ?? []).filter((v) => personMatches(q, v.phone, v.name, v.email, v.city));
-  }, [data, q]);
+    return (data ?? []).filter(
+      (v) =>
+        personMatches(q, v.phone, v.name, v.email, v.city) &&
+        (device === null || (device === "ios" ? v.ios_device_count ?? 0 : v.android_device_count ?? 0) > 0),
+    );
+  }, [data, q, device]);
 
   const toggle = (id: string) => {
     const next = new Set(selected);
@@ -69,6 +76,17 @@ export default function Volunteers() {
         <input type="search" className="search" placeholder="Search name, email, phone, city…" value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="muted small">{plural(selected.size, "selected", "selected")}</span>
       </div>
+      {device && (
+        <div className="alert row between wrap">
+          <span>
+            Showing {data ? plural(rows.length, "volunteer") : "volunteers"} with the app on{" "}
+            {device === "ios" ? "an iPhone" : "an Android phone"}.
+          </span>
+          <button className="small-btn" onClick={() => setParams({}, { replace: true })}>
+            Show everyone
+          </button>
+        </div>
+      )}
       {error && <div className="alert error">{error}</div>}
       {loading && <p className="muted">Loading…</p>}
 

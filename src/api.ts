@@ -25,6 +25,8 @@ export interface AdminVolunteer {
   background_check_complete: boolean;
   role: "user" | "admin";
   device_count: number;
+  ios_device_count?: number; // optional: older APIs only send device_count
+  android_device_count?: number;
   created_at: string | null;
 }
 
@@ -388,8 +390,12 @@ export const api = {
     volunteer_ids?: string[];
   }) => request<EmailSendResult>("POST", "/api/admin/email", body),
 
-  messages: (channel?: Channel) =>
-    request<OutboundMessage[]>("GET", `/api/admin/messages${channel ? `?channel=${channel}` : ""}`),
+  messages: (channel?: Channel, limit?: number) => {
+    const qs = new URLSearchParams();
+    if (channel) qs.set("channel", channel);
+    if (limit) qs.set("limit", String(limit));
+    return request<OutboundMessage[]>("GET", `/api/admin/messages${qs.size ? `?${qs}` : ""}`);
+  },
   /** Remove a message from the history (it has already been delivered; this doesn't unsend it). */
   deleteMessage: (id: string) => request<void>("DELETE", `/api/admin/messages/${id}`),
 };

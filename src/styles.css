@@ -189,6 +189,13 @@ textarea { resize: vertical; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.25rem; }
 .tile-value { font-size: 2rem; font-weight: 700; }
+.link-tile { display: block; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.link-tile:hover { border-color: var(--primary); box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
+.link-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.recent-groups { display: grid; gap: 1.25rem; margin-top: .75rem; }
+.recent-group h3 { margin: 0; font-size: 1rem; }
+.recent-group > .row { margin-bottom: .5rem; }
+.recent-group .button.small-btn { text-decoration: none; }
 .status { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; }
 .status .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--err); }
 .status.ok .dot { background: var(--ok); }

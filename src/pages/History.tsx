@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api, Channel } from "../api";
 import MessageList from "../components/MessageList";
 import { useLoad } from "../util";
@@ -11,7 +11,11 @@ const FILTERS: { value: Channel | undefined; label: string }[] = [
 ];
 
 export default function History() {
-  const [channel, setChannel] = useState<Channel | undefined>();
+  // ?channel=push|sms|email, so the dashboard can link straight to one channel.
+  const [params, setParams] = useSearchParams();
+  const fromUrl = params.get("channel");
+  const channel = FILTERS.find((f) => f.value === fromUrl)?.value;
+  const setChannel = (c: Channel | undefined) => setParams(c ? { channel: c } : {}, { replace: true });
   const { data, setData, error, loading } = useLoad(() => api.messages(channel), [channel]);
 
   return (

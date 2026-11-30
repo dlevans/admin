@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api";
+import { api, Channel, OutboundMessage } from "../api";
 import MessageList from "../components/MessageList";
 import { plural, useLoad } from "../util";
 
 const COLLAPSED_KEY = "vkc-admin-recent-collapsed";
+const PER_CHANNEL = 5;
+
+const GROUPS: { channel: Channel; title: string; noun: string }[] = [
+  { channel: "push", title: "Push notifications", noun: "push notifications" },
+  { channel: "email", title: "Emails", noun: "emails" },
+  { channel: "sms", title: "Text messages", noun: "texts" },
+];
 
 function readCollapsed() {
   try {
@@ -15,8 +22,15 @@ function readCollapsed() {
 }
 
 export default function Dashboard() {
-  const { data, setData, error } = useLoad(() => Promise.all([api.stats(), api.messages()]));
-  const [stats, messages] = data ?? [null, []];
+  // One extra per channel tells us whether there are more to see on the History page.
+  const { data, error } = useLoad(() =>
+    Promise.all([api.stats(), ...GROUPS.map((g) => api.messages(g.channel, PER_CHANNEL + 1))] as const),
+  );
+  const stats = data?.[0] ?? null;
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const byChannel = (i: number): OutboundMessage[] =>
+    ((data?.[i + 1] as OutboundMessage[] | undefined) ?? []).filter((m) => !removed.has(m.id));
+  const shownCount = GROUPS.reduce((n, _, i) => n + Math.min(byChannel(i).length, PER_CHANNEL), 0);
   const [collapsed, setCollapsed] = useState(readCollapsed);
 
   const toggleCollapsed = () => {
@@ -29,8 +43,7 @@ export default function Dashboard() {
     }
   };
 
-  const removeMessage = (id: string) =>
-    setData((d) => (d ? [d[0], d[1].filter((m) => m.id !== id)] : d));
+  const removeMessage = (id: string) => setRemoved((prev) => new Set(prev).add(id));
 
   return (
     <div className="page">
@@ -40,10 +53,10 @@ export default function Dashboard() {
       {stats && (
         <>
           <div className="tiles">
-            <Tile label="Volunteers" value={stats.volunteers} />
-            <Tile label="Upcoming opportunities" value={stats.upcoming_events} />
-            <Tile label="iPhones with the app" value={stats.ios_devices} />
-            <Tile label="Android phones with the app" value={stats.android_devices} />
+            <Tile label="Volunteers" value={stats.volunteers} to="/volunteers" />
+            <Tile label="Upcoming opportunities" value={stats.upcoming_events} to="/opportunities" />
+            <Tile label="iPhones with the app" value={stats.ios_devices} to="/volunteers?device=ios" />
+            <Tile label="Android phones with the app" value={stats.android_devices} to="/volunteers?device=android" />
           </div>
 
           <div className="row wrap">
@@ -65,25 +78,43 @@ export default function Dashboard() {
       <div className="section-head">
         <h2>Recently sent</h2>
         <button className="small-btn" onClick={toggleCollapsed} aria-expanded={!collapsed}>
-          {collapsed ? `Show${messages.length ? ` (${plural(Math.min(messages.length, 8), "message")})` : ""}` : "Hide"}
+          {collapsed ? `Show${shownCount ? ` (${plural(shownCount, "message")})` : ""}` : "Hide"}
         </button>
       </div>
       {!collapsed && (
-        <>
-          <MessageList messages={messages.slice(0, 8)} onDeleted={removeMessage} />
-          {messages.length > 8 && <Link to="/history">See all</Link>}
-        </>
+        <div className="recent-groups">
+          {GROUPS.map((g, i) => {
+            const list = byChannel(i);
+            return (
+              <section key={g.channel} className="recent-group">
+                <div className="row between wrap">
+                  <h3>{g.title}</h3>
+                  {list.length > 0 && (
+                    <Link className="small-btn button" to={`/history?channel=${g.channel}`}>
+                      {list.length > PER_CHANNEL ? `View more ${g.noun}` : `View in history`}
+                    </Link>
+                  )}
+                </div>
+                {data && list.length === 0 ? (
+                  <p className="muted small">No {g.noun} sent yet.</p>
+                ) : (
+                  <MessageList messages={list.slice(0, PER_CHANNEL)} onDeleted={removeMessage} />
+                )}
+              </section>
+            );
+          })}
+        </div>
       )}
     </div>
   );
 }
 
-function Tile({ label, value }: { label: string; value: number }) {
+function Tile({ label, value, to }: { label: string; value: number; to: string }) {
   return (
-    <div className="tile">
+    <Link className="tile link-tile" to={to}>
       <div className="tile-value">{value.toLocaleString()}</div>
       <div className="muted small">{label}</div>
-    </div>
+    </Link>
   );
 }
 
