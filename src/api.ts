@@ -163,6 +163,7 @@ export interface SyncResult {
   updated: number;
   removed: number;
   kept_with_events: number; // gone from the website but kept because people signed up
+  categories_created?: number; // website categories that didn't exist here yet
 }
 
 export interface Stats {
@@ -343,6 +344,9 @@ export const api = {
   deleteVolunteer: (id: string) => request<void>("DELETE", `/api/admin/volunteers/${id}`),
 
   categories: () => request<Category[]>("GET", "/api/categories"),
+  createCategory: (name: string) => request<Category>("POST", "/api/categories", { name }),
+  renameCategory: (id: string, name: string) => request<Category>("PUT", `/api/categories/${id}`, { name }),
+  deleteCategory: (id: string) => request<void>("DELETE", `/api/categories/${id}`),
 
   opportunities: (includePast = false) =>
     request<Opportunity[]>("GET", `/api/opportunities?include_past=${includePast}`),

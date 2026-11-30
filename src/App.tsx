@@ -1,6 +1,7 @@
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth";
 import ApiTester from "./pages/ApiTester";
+import Categories from "./pages/Categories";
 import Dashboard from "./pages/Dashboard";
 import Emails from "./pages/Emails";
 import History from "./pages/History";
@@ -17,6 +18,7 @@ const NAV = [
   { to: "/texts", label: "Text messages" },
   { to: "/emails", label: "Emails" },
   { to: "/opportunities", label: "Opportunities" },
+  { to: "/categories", label: "Categories" },
   { to: "/volunteers", label: "Volunteers" },
   { to: "/history", label: "History" },
   { to: "/api", label: "API tester" },
@@ -58,6 +60,7 @@ export default function App() {
           <Route path="/send" element={<Send />} />
           <Route path="/opportunities" element={<Opportunities />} />
           <Route path="/events" element={<Navigate to="/opportunities" replace />} />
+          <Route path="/categories" element={<Categories />} />
           <Route path="/volunteers" element={<Volunteers />} />
           <Route path="/history" element={<History />} />
           <Route path="/api" element={<ApiTester />} />

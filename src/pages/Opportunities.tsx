@@ -32,6 +32,7 @@ export default function Opportunities() {
       const r = await api.syncOpportunities();
       setSyncMsg(
         `Synced: ${r.created} new, ${r.updated} updated, ${r.removed} removed.` +
+          (r.categories_created ? ` Added ${plural(r.categories_created, "new category", "new categories")} from the website.` : "") +
           (r.kept_with_events
             ? ` ${plural(r.kept_with_events, "opportunity", "opportunities")} disappeared from the website but people had signed up, so it was kept. Check the website.`
             : ""),
@@ -159,6 +160,9 @@ function OpportunityRow({
             </span>
           )}
           <div className="muted small">{[opp.location_name, opp.city].filter(Boolean).join(" · ")}</div>
+          <div className="muted small">
+            Posted in {opp.categories?.length ? opp.categories.map((c) => c.name).join(", ") : <em>no category</em>}
+          </div>
         </div>
         <span className="badge">{plural(opp.signup_count, "signup")}</span>
         {opp.checkin_count > 0 && <span className="badge sent">{opp.checkin_count} checked in</span>}
