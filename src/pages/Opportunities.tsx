@@ -213,12 +213,7 @@ function OpportunityRow({
               </span>
             )}
           </div>
-          {opp.event_link && (
-            <p className="small event-link">
-              <span className="muted">Event link:</span>{" "}
-              <a href={opp.event_link} target="_blank" rel="noreferrer">{opp.event_link}</a>
-            </p>
-          )}
+          <OpportunityDetails opp={opp} />
           {deleteError && <div className="alert error">{deleteError}</div>}
           {opp.signup_count > 0 && (
             <div className="row wrap">
@@ -229,6 +224,7 @@ function OpportunityRow({
               </button>
             </div>
           )}
+          <h3 className="detail-heading">Volunteers ({opp.signup_count})</h3>
           <Roster opp={opp} onChanged={onChanged} />
         </div>
       )}
@@ -243,6 +239,89 @@ function OpportunityRow({
         />
       )}
     </li>
+  );
+}
+
+/** Everything we know about the opportunity: when, where, categories, links, contact, description. */
+function OpportunityDetails({ opp }: { opp: Opportunity }) {
+  const [fullText, setFullText] = useState(false);
+  const cityLine = [opp.city, [opp.state, opp.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const place = [opp.address, cityLine].filter(Boolean).join(", ");
+  const mapUrl = place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}` : null;
+  const sameDay = fmtDate(opp.start_at) === fmtDate(opp.end_at);
+  const longText = opp.description.length > 600;
+
+  const rows: [string, React.ReactNode][] = [
+    [
+      "When",
+      sameDay
+        ? `${fmtDate(opp.start_at)}, ${fmtTime(opp.start_at)} – ${fmtTime(opp.end_at)}`
+        : `${fmtDate(opp.start_at)} ${fmtTime(opp.start_at)} – ${fmtDate(opp.end_at)} ${fmtTime(opp.end_at)}`,
+    ],
+    ["Organization", opp.organization || null],
+    ["Posted in", opp.categories?.length ? opp.categories.map((c) => c.name).join(", ") : <em className="muted">no category</em>],
+    [
+      "Where",
+      opp.location_name || place ? (
+        <>
+          {opp.location_name && <div>{opp.location_name}</div>}
+          {opp.address && <div>{opp.address}</div>}
+          {cityLine && <div>{cityLine}</div>}
+          {mapUrl && (
+            <a href={mapUrl} target="_blank" rel="noreferrer" className="small">Open in Google Maps</a>
+          )}
+        </>
+      ) : null,
+    ],
+    [
+      "Event link",
+      opp.event_link ? <a href={opp.event_link} target="_blank" rel="noreferrer">{opp.event_link}</a> : null,
+    ],
+    [
+      "Website page",
+      opp.source_url ? <a href={opp.source_url} target="_blank" rel="noreferrer">{opp.source_url}</a> : null,
+    ],
+    [
+      "Contact",
+      opp.contact_email || opp.contact_phone ? (
+        <>
+          {opp.contact_email && <div><a href={`mailto:${opp.contact_email}`}>{opp.contact_email}</a></div>}
+          {opp.contact_phone && <div><a href={`tel:${opp.contact_phone}`}>{fmtPhone(opp.contact_phone)}</a></div>}
+        </>
+      ) : null,
+    ],
+    ["Skills", opp.skills?.length ? opp.skills.join(", ") : null],
+    ["Family friendly", opp.family_friendly == null ? null : opp.family_friendly ? "Yes" : "No"],
+    ["Signups", `${plural(opp.signup_count, "volunteer")} · ${opp.checkin_count} checked in`],
+  ];
+
+  return (
+    <div className="opp-details">
+      <div className="opp-details-main">
+        <dl className="detail-list">
+          {rows
+            .filter(([, value]) => value != null && value !== "")
+            .map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+        </dl>
+        {opp.image_url && <img className="opp-image" src={opp.image_url} alt="" loading="lazy" />}
+      </div>
+      {opp.description && (
+        <div>
+          <h3 className="detail-heading">Description</h3>
+          <p className={`opp-description${longText && !fullText ? " clamped" : ""}`}>{opp.description}</p>
+          {longText && (
+            <button className="link small" onClick={() => setFullText(!fullText)}>
+              {fullText ? "Show less" : "Show full description"}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
